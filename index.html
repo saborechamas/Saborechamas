@@ -27,13 +27,13 @@
             <span class="status-dot" aria-hidden="true"></span>
             <span class="status-texto" id="status-texto">Estamos atendendo</span>
           </div>
-          <p class="hora" id="status-horario">De Quarta a Domingo: 18h00 às 23h30</p>
+          <p class="hora" id="status-horario">De terça a domingo: 18h00 às 23h00</p>
         </div>
       </header>
 
       <div class="links" aria-label="Ações rápidas">
         <!-- BOTÃO: CARDÁPIO DIGITAL (opcional) -->
-        <a class="btn-link btn-main" href="https://app.rvpedidos.com.br/sabor_e_chama?utm_source&#x3D;ig&amp;utm_medium&#x3D;social&amp;utm_content&#x3D;link_in_bio&amp;fbclid&#x3D;PAdGRleAPNGvtleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA8xMjQwMjQ1NzQyODc0MTQAAafSSfPFk82rJJNZX_DEtNGJvn4sGavk_Q7AgNBfbxTS7OBZaSXWEHmEx7uP5A_aem_DaWEYfNgLWQBYPbD7TE0Xw" target="_blank" rel="noopener noreferrer">
+        <a class="btn-link btn-main" href="https://app.rvpedidos.com.br/sabor_e_chama" target="_blank" rel="noopener noreferrer">
           <div class="btn-left">
             <span class="btn-icon" aria-hidden="true">📋</span>
             <div>
@@ -85,6 +85,72 @@
       </footer>
     </section>
   </main>
-</body>
 
+  <script>
+    // TURNOS gerados no backend: { 0: [ {start, end}, ... ], 1: [...], ... }
+    const TURNOS = JSON.parse('{"0":[{"start":"18:00","end":"23:30"}],"1":[],"2":[{"start":"18:00","end":"23:30"}],"3":[{"start":"18:00","end":"23:30"}],"4":[{"start":"18:00","end":"23:30"}],"5":[{"start":"18:00","end":"23:30"}],"6":[{"start":"18:00","end":"23:30"}]}');
+
+    // Os horários usados no cálculo continuam no formato "HH:MM" (24h).
+    // A exibição em PT-BR (por ex.: "18h00") é controlada pelos textos
+    // configurados no gerador (opening_hours_text*, já em português).
+    function parseHHMM(str) {
+      if (!str) return null;
+      const parts = str.split(":");
+      if (parts.length < 2) return null;
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h + m / 60;
+    }
+
+    function estaAbertoAgora() {
+      const agora = new Date();
+      const dia = agora.getDay(); // 0=Dom,1=Seg,...,6=Sáb
+      const hora = agora.getHours() + agora.getMinutes() / 60;
+      const turnosDia = TURNOS[dia] || [];
+
+      for (let i = 0; i < turnosDia.length; i++) {
+        const t = turnosDia[i];
+        const ini = parseHHMM(t.start);
+        const fim = parseHHMM(t.end);
+        if (ini !== null && fim !== null && hora >= ini && hora < fim) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function atualizarStatusFuncionamento() {
+      const statusEl = document.getElementById("status-funcionamento");
+      const statusTextoEl = document.getElementById("status-texto");
+      const statusHorarioEl = document.getElementById("status-horario");
+      if (!statusEl || !statusTextoEl || !statusHorarioEl) return;
+
+      const agora = new Date();
+      const dia = agora.getDay();
+      const turnosHoje = TURNOS[dia] || [];
+      const aberto = estaAbertoAgora();
+
+      statusEl.classList.remove("status-aberto", "status-fechado");
+
+      if (aberto) {
+        statusEl.classList.add("status-aberto");
+        statusTextoEl.textContent = "Estamos atendendo";
+        statusHorarioEl.textContent = "Estamos atendendo";
+      } else {
+        statusEl.classList.add("status-fechado");
+        if (!turnosHoje || turnosHoje.length === 0) {
+          statusTextoEl.textContent = "Fechado";
+          statusHorarioEl.textContent = "";
+        } else {
+          statusTextoEl.textContent = "Fechado no momento";
+          statusHorarioEl.textContent = "No momento estamos fechados";
+        }
+      }
+    }
+
+    atualizarStatusFuncionamento();
+    setInterval(atualizarStatusFuncionamento, 60 * 1000);
+  </script>
+</body>
 </html>

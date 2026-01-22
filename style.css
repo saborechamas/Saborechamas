@@ -1,5 +1,5 @@
 :root {
-  --cor-fundo: #000000;
+  --cor-fundo: #10100f;
   --cor-card: #d16429;
   --cor-primaria: #e0a74b;
   --cor-primaria-escura: #c48e34;
@@ -8,7 +8,7 @@
   --cor-borda: rgba(255, 255, 255, 0.08);
   --cor-botao: #ffb070;
   --cor-botao-hover: #ffb070;
-  --shadow-suave: 0 18px 45px #E0A74B;
+  --shadow-suave: 0 18px 45px #8d3611;
   --radius-grande: 22px;
   --transition: 0.2s ease-out;
 }
